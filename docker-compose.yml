@@ -1,0 +1,158 @@
+services:
+  noisecraft-minecraft:
+    image: itzg/minecraft-server:latest
+    tty: true
+    stdin_open: true
+    ports:
+      - "25565:25565"
+    environment:
+      EULA: "TRUE"
+      TYPE: "FABRIC"
+      VERSION: "1.21.8"
+      MEMORY: "8192M"
+      MOTD: " \u00A7c\u00A7lNoise\u00A7l\u00A7fCraft\u00A7r\n\u00A7lBe \u00A7nExcellent"
+      ICON: "https://www.noisebridge.net/images/1/12/Noisebridge-logo-plain64.png"
+      OVERRIDE_ICON: "true"
+      ONLINE_MODE: "false"
+      USE_AIKAR_FLAGS: "true"
+      USE_MEOWICE_FLAGS: "true"
+      TZ: "America/Los_Angeles"
+      MODRINTH_PROJECTS: |
+        fabric-api
+        appleskin
+        no-chat-reports
+        jade
+        ferrite-core
+        lithium
+        debugify
+        c2me-fabric
+        scalablelux
+        almanac
+        balm
+        midnightlib
+        lmd
+        netherportalfix
+        inventory-sorting
+        drop-head
+        tabtps
+        ksyxis
+        entity-view-distance
+        anti-xray
+        spark
+        tpa-utilities
+        terralith
+        chunky
+        geophilic
+        explorify
+        repurposed-structures-fabric
+        nullscape
+        yacl
+        all-loot-drops
+        always-a-wither-skull
+        anvil-restoration
+        bottle-your-xp
+        bigger-sponge-absorption-radius
+        better-spawner-control
+        compact-help-command
+        conduits-prevent-drowned
+        cycle-paintings
+        dismount-entity
+        easy-elytra-takeoff
+        furnace-recycle
+        extended-bone-meal
+        inventory-totem
+        no-animal-tempt-delay
+        nutritious-milk
+        respawning-shulkers
+        softer-hay-bales
+        surface-mushrooms
+        thorny-bush-protection
+        underwater-enchanting
+        wool-tweaks
+        collective
+        crying-portals
+        crying-ghasts
+        despawning-eggs-hatch
+        dragon-drops-elytra
+        extract-poison
+        first-join-message
+        fixed-anvil-repair-cost
+        fish-on-the-line
+        grass-seeds
+        healing-campfire
+        infinite-trading
+        ice-prevents-crop-growth
+        just-mob-heads
+        milk-all-the-mobs
+        more-zombie-villagers
+        mooshroom-tweaks
+        mooshroom-spawn
+        name-tag-tweaks
+        no-hostiles-around-campfire
+        random-bone-meal-flowers
+        scaffolding-drops-nearby
+        shulker-drops-two
+        skeleton-horse-spawn
+        sleep-sooner
+        snowballs-freeze-mobs
+        spiders-produce-webs
+        weaker-spiderwebs
+        zombie-horse-spawn
+        zombie-villagers-from-spawner
+      DIFFICULTY: "2"
+      HARDCORE: "true"
+      FORCE_GAMEMODE: "true"
+      LEVEL: "NoiseCraft World"
+      BUG_REPORT_LINK: "https://www.noisebridge.net/wiki/NoiseCraft"
+      LOG_TIMESTAMP: "true"
+    volumes:
+      - "./data:/data"
+      - "./plugins:/plugins"
+      - "./config:/config"
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "mc-health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+  # Backup service (optional for local testing)
+  noisecraft-backup:
+    image: itzg/mc-backup:latest
+    container_name: noisecraft-backup
+    restart: unless-stopped
+    depends_on:
+      - noisecraft-minecraft
+    
+    environment:
+      # Backup configuration
+      BACKUP_INTERVAL: "6h"
+      PAUSE_IF_NO_PLAYERS: "true"
+      PRUNE_BACKUPS_DAYS: "7"
+      BACKUP_METHOD: "tar"
+      DEST_DIR: "/backups"
+      LINK_LATEST: "true"
+      COMPRESS_METHOD: "gzip"
+      EXCLUDES: "*.jar,cache,logs"
+      
+      # No RCON - direct file backup only
+    
+    volumes:
+      - ./data:/data:ro  # Read-only access to server data
+      - minecraft-backups:/backups
+    
+    # Only start backup service if main server is healthy
+    profiles:
+      - backup
+
+# Named volumes for persistent storage
+volumes:
+  minecraft-backups:
+    driver: local
+
+# Network for service communication
+networks:
+  default:
+    name: noisecraft-network
