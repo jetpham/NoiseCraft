@@ -107,7 +107,6 @@ services:
       LOG_TIMESTAMP: "true"
     volumes:
       - "./data:/data"
-      - "./plugins:/plugins"
       - "./config:/config"
     
     # Health check
